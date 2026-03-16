@@ -34,15 +34,10 @@ function Details() {
   useEffect(() => {
     startCamera();
 
-    // INTENTIONAL BUG: Memory Leak / Resource Leak
-    // The cleanup function intentionally DOES NOT call `track.stop()`
-    // This will leave the camera active and light on even after navigating away
     return () => {
-      // Intentionally empty to cause a resource leak
-      // Correct implementation would be:
-      // if (stream) {
-      //   stream.getTracks().forEach(track => track.stop());
-      // }
+      if (videoRef.current && videoRef.current.srcObject) {
+        videoRef.current.srcObject.getTracks().forEach(track => track.stop());
+      }
     };
   }, []); // Empty dependency array means this runs once on mount
 

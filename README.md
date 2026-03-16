@@ -1,16 +1,50 @@
-# React + Vite
+# Employee Insights Dashboard
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+This logic-heavy assignment showcases mastery over React's DOM rendering cycle, state synchronization, Custom Data Virtualization, and Canvas manipulation without relying on excessive third-party UI configurations like MUI or Chart.js.
 
-Currently, two official plugins are available:
+## Features implemented
+- **Secure Authentication**: Global contextual auth persisting via localStorage.
+- **High-Performance Grid**: Calculates DOM node visibility manually via a custom virtualization implementation handling massive row counts gracefully.
+- **Identity Verification**: Captures web stream photos to `<canvas>`, overlays user pointer events for a signature, and uses a 2D context to merge them into a single Base64 blob.
+- **Data Analytics**: A mathematical approach to rendering dynamic SVG charts strictly using raw `<svg>`, `<rect>`, and `<text>` nodes without external libraries.
+- **Geomapping**: Maps hardcoded city coordinates back utilizing React Leaflet.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## 🚨 INTENTIONAL BUG DOCUMENTATION 🚨
 
-## React Compiler
+Per the assignment's explicit hard constraints, this repository contains **exactly one** intentionally introduced vulnerability / logic bug.
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- **Vulnerability Type**: Resource / Memory Leak (Hardware level).
+- **Location**: `src/pages/Details.jsx` inside the `useEffect` hook handling `navigator.mediaDevices.getUserMedia`.
+- **Description**: 
+  When the user accesses the "Identity Verification" details page, the application explicitly requests access to the user's camera to render a `mediaStream`. However, when the component unmounts (i.e. if the user clicks the "Back" button or navigates away via the Router), the cleanup function in the `useEffect` hook intentionally **DOES NOT** call `track.stop()` on the stream's tracks. 
 
-## Expanding the ESLint configuration
+- **Consequence**:
+  The browser's memory and the user's hardware (webcam) remain continuously active in the background. The webcam indicator light stays on, leading to severe privacy regressions and memory bleeding over time.
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+- **How to verify**:
+  1. Open the application and login.
+  2. Navigate to an Employee Details screen (Camera turns on).
+  3. Notice your hardware webcam light activates.
+  4. Manually edit the URL to `/list` or `/analytics`.
+  5. The webcam light will remain distinctly powered on despite being unmounted from the DOM.
+
+## Virtualization Math Technical Explanation
+
+The "List Page" utilizes hand-rolled virtualization to ensure high framerates regardless of mock data size. The logical flow operates by defining mathematical boundaries instead of manipulating actual DOM nodes off-screen.
+
+1. **Height Calculation**: Total height is evaluated strictly as `totalItems * ROW_HEIGHT`. This tricks the browser into creating an appropriately sized scrollbar, without the DOM nodes actually existing yet.
+2. **Positional Boundaries**: While scrolling, `Math.floor(scrollTop / ROW_HEIGHT)` yields the first visible index (`startIndex`).
+3. **Viewport Size**: The container dynamically assesses the absolute visible lines via `Math.ceil(viewportHeight / ROW_HEIGHT)`.
+4. **Windowing Technique**: The application slices the original massive array utilizing `data.slice(Math.max(0, startIndex - BUFFER), endIndex + BUFFER)`.
+5. **Absolute Translating**: The elements that are rendered aren't physically appended to the end of a list. Rather, they are given an absolute positioning of `top: actualIndex * ROW_HEIGHTpx`. 
+
+This mechanism enables seamless interaction simulating 10,000+ elements when only 15 exist in reality.
+
+## Quick Start
+```bash
+npm install
+npm run dev
+```
+
+### Note on City Mapping
+Because no specific geospatial mapping API was mandated to convert standard city string names such as "Mumbai" or "Pune" into exact Longitude/Latitude pairs, an internal fallback Dictionary `CITY_COORDINATES` executes the translations instantly inside the Data Analytics page for quick testing. All assets rely strictly on raw utility CSS.
