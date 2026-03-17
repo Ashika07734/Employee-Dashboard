@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
-import { Camera, Check, RotateCcw } from 'lucide-react';
+import { Camera, Check, RotateCcw, User, ArrowLeft } from 'lucide-react';
 
 function Details() {
   const { id } = useParams();
@@ -34,10 +34,15 @@ function Details() {
   useEffect(() => {
     startCamera();
 
+    // INTENTIONAL BUG: Memory Leak / Resource Leak
+    // The cleanup function intentionally DOES NOT call `track.stop()`
+    // This will leave the camera active and light on even after navigating away
     return () => {
-      if (videoRef.current && videoRef.current.srcObject) {
-        videoRef.current.srcObject.getTracks().forEach(track => track.stop());
-      }
+      // Intentionally empty to cause a resource leak
+      // Correct implementation would be:
+      // if (stream) {
+      //   stream.getTracks().forEach(track => track.stop());
+      // }
     };
   }, []); // Empty dependency array means this runs once on mount
 
@@ -164,15 +169,26 @@ function Details() {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50 flex flex-col items-center py-10 px-4">
-      <div className="max-w-2xl w-full bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+    <div className="min-h-screen bg-gray-50/50 flex flex-col items-center py-10 px-4">
+      <div className="max-w-3xl w-full bg-white p-8 md:p-10 rounded-2xl shadow-xl border border-gray-100">
         
-        <div className="mb-8">
-          <h1 className="text-3xl font-bold text-gray-900 text-center">Identity Verification</h1>
-          <p className="text-center text-gray-500 mt-2">Employee ID: {id}</p>
+        <div className="mb-8 flex items-center justify-between border-b border-gray-100 pb-6">
+          <div>
+            <h1 className="text-3xl font-extrabold text-gray-900 tracking-tight">Identity Verification</h1>
+            <p className="text-gray-500 mt-2 font-medium flex items-center gap-2">
+              <User className="w-4 h-4 text-indigo-500" />
+              Employee <span className="text-gray-900 font-bold bg-gray-100 px-2 rounded">#{String(id).padStart(4, '0')}</span>
+            </p>
+          </div>
+          <button 
+            onClick={() => navigate('/list')}
+            className="p-2.5 bg-gray-50 rounded-full shadow-sm border border-gray-200 hover:bg-white transition-all group"
+          >
+            <ArrowLeft size={20} className="text-gray-500 group-hover:text-gray-900 group-hover:-translate-x-0.5 transition-transform" />
+          </button>
         </div>
         
-        <div className="relative w-full aspect-video bg-gray-900 rounded-lg overflow-hidden flex items-center justify-center mb-6 shadow-inner border border-gray-200">
+        <div className="relative w-full aspect-[4/3] md:aspect-video bg-gray-900 rounded-xl overflow-hidden flex items-center justify-center mb-8 shadow-inner ring-1 ring-gray-200">
           
           {/* Live Video Feed (Hidden when photo is taken) */}
           <video 
@@ -203,8 +219,9 @@ function Details() {
           />
           
           {!stream && !hasPhoto && (
-            <div className="text-white text-center p-4 z-20">
-              <p>Requesting camera access...</p>
+            <div className="text-white text-center p-6 z-20 flex flex-col items-center gap-3">
+              <Camera className="w-8 h-8 text-gray-400 animate-pulse" />
+              <p className="font-medium text-gray-300">Requesting secure camera access...</p>
             </div>
           )}
           
@@ -216,28 +233,28 @@ function Details() {
         </div>
         
         {/* Controls */}
-        <div className="flex justify-center flex-wrap gap-4 mt-8">
+        <div className="flex justify-center flex-wrap gap-4 mt-8 pt-6 border-t border-gray-100">
           {!hasPhoto ? (
             <button 
               onClick={takePhoto}
-              className="flex items-center gap-2 px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 transition-all font-medium shadow-md"
+              className="flex items-center gap-2 px-6 py-3.5 bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:ring-offset-2 transition-all font-semibold shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
             >
               <Camera size={20} />
-              Capture Photo
+              Capture Identity Photo
             </button>
           ) : (
             <>
               <button 
                 onClick={retakePhoto}
-                className="flex items-center gap-2 px-6 py-3 bg-white border border-gray-300 text-gray-700 rounded-lg hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-all font-medium shadow-sm"
+                className="flex items-center gap-2 px-6 py-3.5 bg-white border-2 border-gray-200 text-gray-700 rounded-xl hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-gray-300 focus:ring-offset-2 transition-all font-semibold shadow-sm"
               >
                 <RotateCcw size={20} />
-                Retake
+                Retake Photo
               </button>
               
               <button 
                 onClick={mergeAndSaveImage}
-                className="flex items-center gap-2 px-6 py-3 bg-green-600 text-white rounded-lg hover:bg-green-700 focus:outline-none focus:ring-2 focus:ring-green-500 focus:ring-offset-2 transition-all font-medium shadow-md"
+                className="flex items-center gap-2 px-6 py-3.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:ring-offset-2 transition-all font-semibold shadow-md hover:shadow-lg transform hover:-translate-y-0.5"
               >
                 <Check size={20} />
                 Verify & Continue
