@@ -8,6 +8,8 @@ This logic-heavy assignment showcases mastery over React's DOM rendering cycle, 
 - **Identity Verification**: Captures web stream photos to `<canvas>`, overlays user pointer events for a signature, and uses a 2D context to merge them into a single Base64 blob.
 - **Data Analytics**: A mathematical approach to rendering dynamic SVG charts strictly using raw `<svg>`, `<rect>`, and `<text>` nodes without external libraries.
 - **Geomapping**: Maps hardcoded city coordinates back utilizing React Leaflet.
+- **Advanced Search & Filtering**: Real-time name/ID search and city-based filtering perfectly integrated with the virtualized scroll logic.
+- **Micro-Animations & Polished UI**: Humanized the interface with letter-avatars, custom badges, and smooth transitions using standard Tailwind CSS.
 
 ## 🚨 INTENTIONAL BUG DOCUMENTATION 🚨
 
@@ -25,8 +27,13 @@ Per the assignment's explicit hard constraints, this repository contains **exact
   1. Open the application and login.
   2. Navigate to an Employee Details screen (Camera turns on).
   3. Notice your hardware webcam light activates.
-  4. Manually edit the URL to `/list` or `/analytics`.
+  4. Manually navigate back to `/list` or `/analytics`.
   5. The webcam light will remain distinctly powered on despite being unmounted from the DOM.
+
+## Advanced Search & Filter Integration
+The dashboard now includes a "Humanized" filtering layer. Even with Search and City filters active, the **Custom Virtualization** math remains efficient.
+- **Unified Logic**: Filtering happens before virtualization, ensuring the scrollbar and row positions always match the current visible set.
+- **Interactive UI**: Includes search clearing and polished empty states for no-match results.
 
 ## Virtualization Math Technical Explanation
 
